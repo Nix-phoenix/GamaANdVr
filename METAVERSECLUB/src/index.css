@@ -1,0 +1,89 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Reusable Component Styles */
+@layer components {
+  /* Card Component */
+  .card {
+    @apply bg-white rounded-lg shadow-card border border-gray-100 transition-all duration-300;
+  }
+
+  .card-hover {
+    @apply hover:shadow-card-hover hover:-translate-y-1;
+  }
+
+  .dashboard-card {
+    @apply card card-hover p-6 backdrop-blur-md;
+  }
+
+  /* Dashboard Grid */
+  .dashboard-grid {
+    @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6;
+  }
+
+  /* Stats */
+  .stat-item {
+    @apply text-center p-4 bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg border-l-4 border-blue-600;
+  }
+
+  .stat-number {
+    @apply text-2xl font-bold text-blue-600 mb-2;
+  }
+
+  .stat-label {
+    @apply text-sm text-gray-600;
+  }
+
+  /* Status Badges */
+  .status-badge {
+    @apply inline-flex items-center px-3 py-1 rounded-full text-sm font-medium;
+  }
+
+  .status-badge-online {
+    @apply bg-green-100 text-green-800;
+  }
+
+  .status-badge-offline {
+    @apply bg-gray-100 text-gray-800;
+  }
+
+  /* Info Rows */
+  .info-row {
+    @apply flex justify-between items-center py-3 text-sm border-b border-gray-100;
+  }
+
+  .info-row:last-child {
+    @apply border-b-0;
+  }
+
+  .info-label {
+    @apply text-gray-600 font-medium;
+  }
+
+  .info-value {
+    @apply text-gray-900 font-semibold font-mono;
+  }
+
+  /* Player Items */
+  .player-item {
+    @apply flex items-center gap-3 p-4 rounded-lg transition-all duration-300 border-l-4;
+  }
+
+  .player-item-connected {
+    @apply bg-green-50 border-l-green-500 hover:translate-x-1;
+  }
+
+  .player-item-disconnected {
+    @apply bg-red-50 border-l-red-500 opacity-70;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    @apply px-4 py-2 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors;
+  }
+
+  .btn-secondary {
+    @apply px-4 py-2 bg-gray-200 text-gray-900 rounded-lg font-medium hover:bg-gray-300 transition-colors;
+  }
+}

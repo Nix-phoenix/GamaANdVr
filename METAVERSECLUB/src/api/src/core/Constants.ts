@@ -1,0 +1,149 @@
+/*
+    INTERFACES  ========================================
+ */
+
+import uWS from "uWebSockets.js";
+
+// JSON WS ==============================================
+export interface JsonOutput {
+    contents?: Array<{
+        id: string[];
+        contents: any;
+    }>;
+}
+
+export interface JsonSettings {
+    type?: string;
+    model_file_path: string;
+    experiment_name: string;
+}
+
+export interface JsonMonitor {
+    type: string;
+    id?: string;
+    simulationIndex?: number;
+}
+
+export interface JsonPlayerAsk {
+    type: string;
+    action: string;
+    args: string;   // JsonConvert.SerializeObject(Dictionary<string, string>)
+    agent: string;
+}
+
+export interface JsonPlayer {
+    id: string;
+    type: string;
+    expr?: string;
+    heartbeat?: number;
+}
+
+
+export interface Simulation {
+    experiment_name: string;
+    model_file_path: string;
+    name: string;
+    player_html_file: string;
+    player_web_interface: string;
+    splashscreen: string;
+    type: string;
+    type_model_file_path: string;
+    maximal_players: string,
+    minimal_players: string,
+    selected_monitoring: string
+}
+
+// Internal message exchange ==============================================
+
+export interface PlayerState {
+    connected: boolean;
+    in_game: boolean;
+    date_connection: string;
+}
+
+export interface GamaState {
+    connected: boolean;
+    experiment_state: string;
+    loading: boolean;
+    content_error: string;
+    experiment_id: string;
+    experiment_name: string;
+}
+
+export interface Player {
+    id: string,
+    // Player Socket
+    ws: uWS.WebSocket<unknown>,
+    ping_interval: number,
+    is_alive: boolean,
+    timeout?: NodeJS.Timeout,
+    // Player State
+    connected: boolean,
+    in_game: boolean,
+    date_connection: string,
+}
+
+/*
+    CONSTANTS   ========================================
+ */
+export const GAMA_ERROR_MESSAGES = [
+    "SimulationStatusError",
+    "SimulationErrorDialog",
+    "SimulationError",
+    "RuntimeError",
+    "GamaServerError",
+    "MalformedRequest",
+    "UnableToExecuteRequest"
+];
+
+export const HEADSET_COLOR: Record<string,string> = {
+    "101": "bg-blue-500",
+    "102": "bg-green-300",
+    "103": "bg-black",
+    "104": "bg-red-300",
+    "105": "bg-yellow-300",  
+    "106": "bg-white",
+    "110":"bg-green-300",
+    "190": "red",
+    "21": "bg-blue-500",
+    "15":"bg-blue-600"
+};
+
+/**
+ * ANSI colors for console output
+ */
+export const ANSI_COLORS: Record<string,string> ={
+    "black": "\x1b[30m",
+    "red": "\x1b[31m",
+    "green": "\x1b[32m",
+    "yellow": "\x1b[33m",
+    "blue": "\x1b[34m",
+    "magenta": "\x1b[35m",
+    "cyan": "\x1b[36m",
+    "white": "\x1b[37m",
+    "orange": "\x1b[38;5;208m",
+    "purple": "\x1b[38;5;129m",
+    "reset": "\x1b[0m"
+}
+
+export const ON_DEVICE_ADB_GLOBAL_SETTINGS = {
+    // Probing
+    "captive_portal_detection_enabled": 0,
+    "captive_portal_mode": 0,
+    "captive_portal_server": "localhost",
+    "captive_portal_https_url": "https://localhost",
+    "captive_portal_http_url": "http://localhost",
+    // WiFi
+    "wifi_watchdog_on": 0,
+    "wifi_watchdog_poor_network_test_enabled": 0,
+    "network_recommendations_enabled": 0,
+    "network_avoid_bad_wifi": 0,
+    "wifi_passpoint_enabled": 0,
+    "wifi_sleep_policy": 2,
+    "stay_on_while_plugged_in": 15, // Keep on AC + USB + wireless + docked
+    "wifi_enhance_network_while_sleeping": 0,
+    // Misc
+    "ota_disable_automatic_update": 1,
+    "wifi_networks_available_notification_on": 0,
+    "netstats_enabled": 0
+}

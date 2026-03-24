@@ -1,0 +1,318 @@
+openapi: 3.0.1
+info:
+  title: MetaverseClub API
+  description: |
+    MetaverseClub API for Gama-based Multi-user Virtual Environment
+    - Manages Metaquest player connections
+    - Communicates with GAMA server for simulation
+    - Handles VR headset interactions
+  version: 1.0.0
+  contact:
+    name: MetaverseClub Team
+  license:
+    name: MIT
+
+servers:
+  - url: http://localhost:3000
+    description: Development server
+  - url: https://api.metaverseclub.com
+    description: Production server
+
+paths:
+  /api/hello:
+    get:
+      summary: Health check endpoint
+      description: Verify API is running
+      tags:
+        - Health
+      responses:
+        '200':
+          description: API is working
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: Hello from MetaverseClub API
+
+  /api/simulation/info:
+    get:
+      summary: Get simulation information
+      description: Retrieve available simulation models and catalogs
+      tags:
+        - Simulation
+      responses:
+        '200':
+          description: Simulation information retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  models:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        name:
+                          type: string
+                        path:
+                          type: string
+                        experiments:
+                          type: array
+                          items:
+                            type: string
+        '500':
+          description: Server error
+
+  /api/simulation/launch:
+    post:
+      summary: Launch GAMA experiment
+      description: Start a new GAMA simulation experiment
+      tags:
+        - Simulation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                modelPath:
+                  type: string
+                  description: Path to GAMA model file
+                experimentName:
+                  type: string
+                  description: Name of experiment to launch
+      responses:
+        '200':
+          description: Experiment launched successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  experimentId:
+                    type: string
+                  status:
+                    type: string
+                    example: RUNNING
+        '400':
+          description: Invalid request parameters
+        '500':
+          description: Failed to launch experiment
+
+  /api/simulation/status:
+    get:
+      summary: Get current simulation status
+      description: Check if GAMA simulation is running and its state
+      tags:
+        - Simulation
+      responses:
+        '200':
+          description: Simulation status retrieved
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  connected:
+                    type: boolean
+                  experimentState:
+                    type: string
+                    enum: [NONE, NOTREADY, WAITING, RUNNING, PAUSED, ERROR]
+                  loading:
+                    type: boolean
+                  error:
+                    type: string
+
+  /api/simulation/stop:
+    post:
+      summary: Stop current experiment
+      description: Stop the running GAMA simulation
+      tags:
+        - Simulation
+      responses:
+        '200':
+          description: Experiment stopped
+        '500':
+          description: Failed to stop experiment
+
+  /api/simulation/pause:
+    post:
+      summary: Pause current experiment
+      description: Pause the running GAMA simulation
+      tags:
+        - Simulation
+      responses:
+        '200':
+          description: Experiment paused
+        '500':
+          description: Failed to pause experiment
+
+  /api/simulation/resume:
+    post:
+      summary: Resume paused experiment
+      description: Resume the paused GAMA simulation
+      tags:
+        - Simulation
+      responses:
+        '200':
+          description: Experiment resumed
+        '500':
+          description: Failed to resume experiment
+
+  /api/players:
+    get:
+      summary: Get connected players
+      description: List all players currently connected to the server
+      tags:
+        - Players
+      responses:
+        '200':
+          description: List of connected players
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: object
+                  properties:
+                    id:
+                      type: string
+                    connected:
+                      type: boolean
+                    inGame:
+                      type: boolean
+                    connectionTime:
+                      type: string
+
+  /api/players/{playerId}:
+    get:
+      summary: Get player information
+      description: Get detailed information about a specific player
+      tags:
+        - Players
+      parameters:
+        - name: playerId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Player information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                  connected:
+                    type: boolean
+                  inGame:
+                    type: boolean
+                  connectionTime:
+                    type: string
+        '404':
+          description: Player not found
+
+  /api/players/{playerId}/remove:
+    post:
+      summary: Remove a player
+      description: Disconnect and remove a player from the system
+      tags:
+        - Players
+      parameters:
+        - name: playerId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Player removed
+        '404':
+          description: Player not found
+        '500':
+          description: Failed to remove player
+
+  /api/expression:
+    post:
+      summary: Send GAMA expression
+      description: Send a GAMA command expression to the simulation
+      tags:
+        - Expression
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                playerId:
+                  type: string
+                  description: ID of the player sending expression
+                expression:
+                  type: string
+                  description: GAMA expression to execute
+      responses:
+        '200':
+          description: Expression sent
+        '400':
+          description: Invalid expression
+        '500':
+          description: Failed to send expression
+
+components:
+  schemas:
+    Player:
+      type: object
+      properties:
+        id:
+          type: string
+          description: Unique player identifier
+        connected:
+          type: boolean
+          description: Connection status
+        inGame:
+          type: boolean
+          description: Whether player is in active simulation
+        connectionTime:
+          type: string
+          format: date-time
+          description: When player connected
+
+    SimulationStatus:
+      type: object
+      properties:
+        connected:
+          type: boolean
+        experimentState:
+          type: string
+          enum: [NONE, NOTREADY, WAITING, RUNNING, PAUSED, ERROR]
+        loading:
+          type: boolean
+        error:
+          type: string
+
+    Error:
+      type: object
+      properties:
+        message:
+          type: string
+        code:
+          type: integer
+
+tags:
+  - name: Health
+    description: API health check endpoints
+  - name: Simulation
+    description: GAMA simulation control endpoints
+  - name: Players
+    description: Player management endpoints
+  - name: Expression
+    description: GAMA expression execution endpoints
